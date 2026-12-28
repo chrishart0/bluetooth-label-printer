@@ -1,0 +1,53 @@
+window.labelapp, .labelapp .shell {background-color:#202127; color:#f3f3f7;}
+.labelapp headerbar {
+  min-height:52px; padding:0 12px 0 18px; background:#25262d; border:none;
+  border-bottom:1px solid #373841; box-shadow:none;
+}
+.labelapp headerbar .brand {color:#fafaff;font-size:16px;font-weight:700;}
+.labelapp .printerbar {padding:16px 22px; background:#23242b; border-bottom:1px solid #393a43;}
+.labelapp .device {color:#f7f7fa; font-size:16px;font-weight:700;}
+.labelapp .small {color:#b1b3c0; font-size:13px;}
+.labelapp .muted {color:#b7b8c5; font-size:13px;}
+.labelapp .state {font-size:13px; font-weight:600;}
+.labelapp .regiontitle {color:#d9dae2; font-size:14px; font-weight:600;}
+.labelapp .filetitle {color:#f0f0f6; font-size:15px;font-weight:700;}
+.labelapp .eyebrow {color:#a7a9b9;font-size:11px;font-weight:700;letter-spacing:1.3px;}
+.labelapp button:not(.titlebutton), .labelapp combobox button.combo, .labelapp spinbutton {
+  color:#ececf5; background:#303139; border:1px solid #43444f; box-shadow:none;
+  text-shadow:none; -gtk-icon-shadow:none; border-radius:9px; font-weight:500; min-height:34px; padding:1px 13px;
+}
+.labelapp button:not(.titlebutton):hover, .labelapp combobox button.combo:hover {background:#3d3e48; border-color:#5b5c6b;}
+.labelapp button:not(.titlebutton):active, .labelapp button:not(.titlebutton):checked {background:#46415e; color:#dbd3ff; border-color:#8279b0;}
+.labelapp button.primary:not(.titlebutton) {background:#b8abff; border:1px solid #c6bbff; color:#211b38; min-height:42px; font-weight:700; font-size:15px; padding:0 20px; border-radius:10px;}
+.labelapp button.primary:not(.titlebutton):hover {background:#cec5ff;}
+.labelapp button.primary:not(.titlebutton):active {background:#a196e7;}
+.labelapp button.subtle:not(.titlebutton) {background:transparent; border-color:transparent; color:#c0c0cd;}
+.labelapp button.subtle:not(.titlebutton):hover {background:#373842; color:white;}
+.labelapp button.iconbtn:not(.titlebutton) {padding:1px 5px; min-width:26px;}
+.labelapp button:not(.titlebutton):disabled, .labelapp spinbutton:disabled { opacity:.50; }
+.labelapp button:focus, .labelapp spinbutton:focus {outline-color:#b7a9ff; outline-offset:2px; outline-width:1px;}
+.labelapp .welcome, .labelapp .workspace {background-color:#1b1c22;background-image:url("dots.svg");background-repeat:repeat;}
+.labelapp .welcome {border:1.5px dashed #555465; border-radius:15px;}
+.labelapp .over {border:2px dashed #bcafff; background-color:#2a283b;}
+.labelapp .hero {font-size:24px;font-weight:700;color:#f7f7fb;letter-spacing:-.4px;}
+.labelapp .lead {font-size:14px; color:#b6b7c7;}
+.labelapp .paper {background:white;box-shadow:0 3px 15px rgba(0,0,0,.36);border-radius:2px;}
+.labelapp .sidebar {background-color:#25262d;border-left:1px solid #393a43; padding:22px;}
+.labelapp .footer {background-color:#23242b; border-top:1px solid #393a43; padding:10px 20px;}
+.labelapp .notice {color:#d0c9f8; font-size:13px;}
+.labelapp .line {background:#41424e; min-height:1px;}
+.labelapp spinbutton {min-height:32px; padding:0; border-radius:8px;}
+.labelapp spinbutton entry {min-width:35px; padding:0 2px; background:transparent; color:#f5f4fc; font-size:14px;}
+.labelapp spinbutton button {padding:0 4px; min-width:20px; border:none; border-radius:5px; background:transparent;}
+.labelapp progressbar trough {min-height:5px; background:#41404b; border-radius:4px; border:none;}
+.labelapp progressbar progress {min-height:5px; background:#baaefe; border-radius:4px; border:none;}
+.labelapp .stop:not(.titlebutton) {color:#ffbcb5; border-color:#7a5254; background:#442e37;}
+.labelapp .alert {color:#ffbbac;}
+.labelapp .secondarytext {color:#bdbecb; font-size:13px;}
+.labelapp spinbutton button:not(.titlebutton) {min-width:18px;min-height:28px; padding:2px 8px; border-radius:0; border-width:0 0 0 1px; border-color:#454652; background:transparent;}
+.labelapp spinbutton button:not(.titlebutton):hover {background:#434452;}
+.labelapp spinbutton button:not(.titlebutton):disabled {opacity:.35;}
+.labelapp button.text-button:not(.titlebutton) image {margin-right:4px;}
+.labelapp button:not(.titlebutton) > box > image {margin-right:4px;}
+.labelapp .rotate:not(.titlebutton) {margin-top:1px;}
+.labelapp .progressnote {color:#d0c9f8; font-size:13px;}

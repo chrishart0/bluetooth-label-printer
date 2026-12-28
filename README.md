@@ -1,92 +1,110 @@
-# Y813BT Bluetooth Label Printer for Linux
+# Y813BT Label Printer for Linux · Bluetooth & USB
 
-Print PDF shipping labels and packing slips from Ubuntu over Bluetooth. Open a PDF, preview how each page will fit on your thermal labels, then print one page or the whole batch. No USB cable, CUPS setup or phone required.
+Print PDF shipping labels and packing slips from your Linux desktop. Drop in a PDF, check each page against the size of your roll, then print one label or the whole batch.
 
-If you use **FlashLabel Pro** on Android or iPhone, this independent Linux app gives you a similar way to find a nearby Y813BT and print PDFs from your laptop.
+[Download for Linux](https://github.com/chrishart0/bluetooth-label-printer/releases/latest) · [Install on Ubuntu](#install-on-ubuntu) · [Sample PDF](examples/sample-labels.pdf) · [16-second video](https://github.com/chrishart0/bluetooth-label-printer/releases/download/v0.2.0/y813bt-linux-demo.mp4)
 
-[Download the latest release](https://github.com/chrishart0/bluetooth-label-printer/releases/latest) · [Install on Ubuntu](#install-on-ubuntu) · [Try the sample PDF](examples/sample-labels.pdf)
+[![Demo of the Linux app opening a PDF, fitting a landscape packing slip, zooming in on a QR code and choosing one page or all three](docs/demo.gif)](https://github.com/chrishart0/bluetooth-label-printer/releases/download/v0.2.0/y813bt-linux-demo.mp4)
 
-<img src="docs/ubuntu-print-preview.png" alt="Ubuntu preview of a sample PDF shipping label in Bluetooth Label Printer with a Y813BT selected" width="520">
+If you use **FlashLabel Pro** on Android or iPhone, this independent desktop app lets you work directly from your laptop. Bluetooth printing works without a CUPS queue. USB support is experimental.
 
 ## Install on Ubuntu
 
-Use a Linux desktop with Bluetooth Classic, Python 3.10 or newer, GTK 3, Pillow 9.1 or newer and Poppler. The installer uses the system Python at `/usr/bin/python3`.
+Install the desktop, Bluetooth and PDF tools using your package manager.
 
 ```sh
 sudo apt update
-sudo apt install bluez python3-gi gir1.2-gtk-3.0 python3-pil poppler-utils desktop-file-utils xdg-utils git
+sudo apt install bluez python3-gi gir1.2-gtk-3.0 python3-pil poppler-utils desktop-file-utils xdg-utils librsvg2-common git
+```
+
+For USB printing, also install the local CUPS tools.
+
+```sh
+sudo apt install cups cups-client python3-cups
+```
+
+[Download the latest ZIP](https://github.com/chrishart0/bluetooth-label-printer/releases/latest), extract it and run `sh install.sh` inside the extracted directory. Or install from Git.
+
+```sh
 git clone https://github.com/chrishart0/bluetooth-label-printer.git
 cd bluetooth-label-printer
 ./install.sh
 ```
 
-If you downloaded the release archive, install the same dependencies, extract the archive and run `sh install.sh` inside the extracted folder. Run the installer as your normal user. It adds **Bluetooth Label Printer** to the applications menu and the PDF **Open With** menu. You can keep your usual PDF viewer.
+Run the installer as your normal user. It adds **Bluetooth Label Printer** to the applications menu and the PDF **Open With** menu. Your default PDF viewer stays in place. To update, close the app and rerun the installer from the new version.
 
-## Connect a Y813BT and print a PDF
+## Connect your printer
 
-1. Load the labels, turn on the printer and enable Bluetooth on the laptop. Disconnect FlashLabel Pro if your phone is using the printer.
-2. Open **Bluetooth Label Printer**. The first launch scans for nearby printers. Select your Y813BT, or enter its Bluetooth Classic address. The tested unit worked without manual pairing.
-3. Select the size printed on your roll. The default is **100 × 150 mm**. Choose **4 × 6 in** for true 4x6 inch stock.
-4. Open the [three-page demo PDF](examples/sample-labels.pdf). Preview the parcel label, landscape packing slip and QR insert. Opening a file never starts printing.
-5. Choose **Print this page only** for a test or **Print all 3** for the complete sample. Check the printed size and scan any barcodes before using real postage.
+<img src="docs/connect.png" alt="First launch with Scan, the Bluetooth device picker, Auto connection mode and the drop area for a PDF" width="610">
 
-To try the preview from the source folder without installing the launcher, run
-
-```sh
-/usr/bin/python3 label_printer.py examples/sample-labels.pdf
-```
-
-### Multi-page shipping labels and Shopify packing slips
-
-Download your labels or packing slips as a PDF, then right-click it and choose **Open With → Bluetooth Label Printer**. The app reads local files and needs no store login.
-
-- **Auto fit** trims blank margins and rotates each page independently to use the available space. It skips blank pages. Use **Whole page** to keep the original page margins. Both modes scale to the selected paper.
-- **Flip 180°** corrects upside-down artwork. You can also select one half or corner of a sheet. Each page remembers its own settings while the PDF is open.
-- **Print all** sends one label per nonblank PDF page over a single Bluetooth connection. To print several labels from a single sheet, select and print each region separately.
-- **Stop after current label** stops the remaining batch. Labels already buffered by the printer may still appear.
-
-## Printer compatibility
-
-| Feature | Support |
+| Mode | How it works |
 | --- | --- |
-| Physical test | Y813BT, 203 dpi, 100 × 150 mm stock, Ubuntu |
-| Additional presets tested in software | 4 × 6, 4 × 4, 3 × 2 and 2 × 1 inches |
-| Connection | Bluetooth Classic serial profile (SPP), RFCOMM channel 1 via BlueZ |
-| Print language | TSPL bitmap commands at 8 dots/mm |
+| **Auto** | Prefers a recognized Y813BT over USB. With the cable unplugged, it uses your saved Bluetooth printer. |
+| **Bluetooth** | Click **Scan** or the Bluetooth icon beside the mode menu. Pick your printer or enter its Bluetooth Classic address and choose **Connect**. |
+| **USB** | Plug in the powered printer with a data cable. If the name is generic, select the USB device that belongs to your Y813BT. This mode stays wired. |
 
-Check the model number on the underside of the printer. Both [KNAON](https://knaon.com/pages/knaon-y813-bt-user-manual) and [NULLTONEX](https://nulltonex.com/pages/technical-guide) document the Y813BT. Firmware can vary. Other TSPL printers are unverified. Bluetooth Low Energy (BLE) only, USB and Wi-Fi connections are unsupported.
+Check the connection indicator and the active transport in the lower right. Use **Reconnect** if the printer has been asleep. The power icon releases the connection so another device can use the printer.
 
-### Do I need a Linux printer driver or CUPS?
+## Preview a real batch layout
 
-The app sends TSPL directly to the printer. It works from the PDF **Open With** menu and does not add a system print queue. For a browser or another application, save the document as a PDF first.
+Open the [three-page sample](examples/sample-labels.pdf) to try the workflow with fictional data. Opening a PDF never starts printing.
 
-### Why is my printer missing or refusing to connect?
+<table>
+<tr>
+<td width="50%"><a href="docs/ubuntu-print-preview.png"><img src="docs/ubuntu-print-preview.png" alt="Portrait shipping label with a sample barcode and the 100 × 150 mm paper control"></a></td>
+<td width="50%"><a href="docs/packing-slip.png"><img src="docs/packing-slip.png" alt="Landscape packing slip automatically rotated 90 degrees to fit the same label roll"></a></td>
+</tr>
+<tr>
+<td><strong>Page 1 · Shipping label</strong><br>Check the barcode and the stock size.</td>
+<td><strong>Page 2 · Packing slip</strong><br>Auto fit rotates the slip independently.</td>
+</tr>
+</table>
 
-- Move the printer near the laptop, close the phone app and click **Scan**. Discovery takes about seven seconds. BlueZ may also return previously seen printers.
-- If two entries appear, use the Bluetooth Classic device. The app filters names ending in `-LE`. If needed, check `bluetoothctl devices` and paste the Classic address into the printer field.
-- Check `bluetoothctl show` for `Powered: yes`. If the adapter is off, enable Bluetooth in the desktop settings.
-- If a batch is interrupted, check the last physical label before retrying. **Sent** means the Bluetooth transfer finished. The app cannot confirm paper feed or print quality.
+1. Choose the size printed on your roll in the lower left. **100 × 150 mm** and **4 × 6 in** are separate presets.
+2. Step through the pages. **Auto fit** trims white space and rotates each page. **Whole page** keeps the original margins. Both scale the artwork to the selected paper.
+3. Use **Flip 180°** if the artwork is upside down. Use the zoom controls to inspect small text or the QR code on page 3. Zoom changes only the preview.
+4. Choose **Print this page** for a test or **Print all 3** for the batch. Check the printed dimensions and scan your barcodes before using real postage.
+
+For Shopify packing slips or carrier labels, save the PDF and right-click it in your file manager. Choose **Open With → Bluetooth Label Printer**. The app skips blank pages and prints one label per nonblank page. If several labels share one sheet, select each half or corner under **Label area** and print it separately.
+
+## Compatibility
+
+| Component | Support |
+| --- | --- |
+| Physically tested | Y813BT on Ubuntu, Bluetooth Classic, 203 dpi, 100 × 150 mm stock |
+| USB · experimental | Linux USB printer device or a local CUPS 2.x USB queue. Tested with simulated devices. A physical cable test is still pending. |
+| Other presets tested in software | 4 × 6, 4 × 4, 3 × 2 and 2 × 1 inches |
+| Bluetooth | BlueZ, serial profile (SPP), RFCOMM channel 1 |
+| Printer language | TSPL bitmap commands at 8 dots/mm |
+| Desktop | Linux, GTK 3, Python 3.10+, Pillow 9.1+, Poppler |
+
+Both [KNAON](https://knaon.com/pages/knaon-y813-bt-user-manual) and [NULLTONEX](https://nulltonex.com/pages/technical-guide) document the Y813BT. Check the model number on your printer. Firmware can vary. Other TSPL printers are unverified. BLE-only and Wi-Fi connections are unsupported.
+
+## Troubleshooting
+
+**The printer is missing from Scan.** Wake the printer and disconnect your phone from it. Scan for about seven seconds. The app filters out names ending in `-LE`. Check `bluetoothctl show` for `Powered: yes` and `bluetoothctl devices` for the Classic address. The tested printer worked without manual pairing.
+
+**USB is waiting or unavailable.** Try a data cable and another port. The app uses a writable Linux USB printer device when available. Otherwise it checks the local CUPS service for a matching USB queue. If none exists, it can create a non-shared raw queue for the detected printer. If that fails, add the device under **Settings → Printers** and reconnect. USB jobs may appear in your local print queue.
+
+**Printing stopped.** Connection setup retries happen before sending label data. The app does not automatically replay an interrupted label. Check the last physical label and any pending USB queue jobs before trying again. **Stop after this label** stops subsequent pages. The printer may already have buffered data.
 
 ## Privacy and removal
 
-PDF rendering happens locally. The app saves the last successful Bluetooth address and paper size in `~/.config/bluetooth-label-printer/settings.json` by default. Large jobs may use a temporary spool file during printing.
+PDFs are rendered locally. The app remembers the Bluetooth address and paper size in `~/.config/bluetooth-label-printer/settings.json` by default. Large batches may use temporary spool files. CUPS manages its own queue and job history.
 
-Run `./uninstall.sh` from the source folder, or run `~/.local/share/bluetooth-label-printer/uninstall.sh` on a default installation. This keeps your preferences. Delete the settings file separately to forget the printer.
+Run `./uninstall.sh` from the source folder or `~/.local/share/bluetooth-label-printer/uninstall.sh` on a default installation. This keeps your preferences and any system printer queues.
 
 ## Development
 
-Poppler renders each PDF page. Pillow converts the preview to a monochrome raster. The app splits the raster into TSPL bitmap blocks to avoid sending large white areas and checks the Linux Bluetooth send queue between labels.
-
-Run the tests without a printer or paper from the source folder.
+Run the sample directly from the source folder or run the tests without a printer.
 
 ```sh
+/usr/bin/python3 label_printer.py examples/sample-labels.pdf
 /usr/bin/python3 -m unittest discover -s tests -v
 ```
 
-To [report compatibility or a bug](https://github.com/chrishart0/bluetooth-label-printer/issues), include the model, Linux distribution, label size and what happened with the sample PDF. Please remove Bluetooth addresses and customer details from screenshots and logs.
+[Report a compatibility result or bug](https://github.com/chrishart0/bluetooth-label-printer/issues) with your printer model, connection type, distribution, paper size and what happened with the sample PDF. Remove Bluetooth addresses and customer information from logs and screenshots.
 
-Thanks to [prodocik's Xprinter Linux driver](https://github.com/prodocik/xprinter-xp-v3-linux) for helping with early printer experiments.
+The screenshots and walkthrough use the GTK app with a simulated printer and fictional shipping data. Thanks to [prodocik's Xprinter Linux driver](https://github.com/prodocik/xprinter-xp-v3-linux) for helping with early printer experiments.
 
-## License
-
-The app is available under the [MIT License](LICENSE). The sample PDF contains fictional shipping information.
+[MIT License](LICENSE)

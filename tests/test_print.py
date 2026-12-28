@@ -4,7 +4,7 @@ import re
 import unittest
 from pathlib import Path
 from threading import Event
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from PIL import Image
 
@@ -56,28 +56,59 @@ class PrinterTests(unittest.TestCase):
         self.assertEqual(app.printer_candidates(devices), {ADDRESS: "Y813BT-DEMO"})
 
     def test_batch(self):
-        with (
-            patch.object(app.socket, "socket") as sock,
-            patch.object(app, "send_label") as send,
-        ):
-            app.send_job(
-                PDF, range(1, 4), {}, Event(), lambda msg: None, ADDRESS, PAPER
-            )
-            connection = sock.return_value.__enter__.return_value
-            connection.connect.assert_called_once_with((ADDRESS, 1))
+        conn = Mock()
+        with patch.object(app, "send_label") as send:
+            app.send_job(PDF, range(1, 4), {}, Event(), lambda msg: None, conn, PAPER)
             self.assertEqual(send.call_count, 3)
             for page, call in enumerate(send.call_args_list, 1):
                 expected, _ = app.layout(app.render_pdf(PDF, page), *app.DEFAULT, PAPER)
+                self.assertIs(call.args[0], conn.link)
                 self.assertEqual(call.args[1], app.print_data(expected, PAPER))
 
     def test_stop_between_labels(self):
         stop = Event()
-        with (
-            patch.object(app.socket, "socket"),
-            patch.object(app, "send_label", side_effect=lambda *_: stop.set()) as send,
-        ):
+        with patch.object(app, "send_label", side_effect=lambda *_: stop.set()) as send:
             result = app.send_job(
-                PDF, [1, 2], {}, stop, lambda msg: None, ADDRESS, PAPER
+                PDF, [1, 2], {}, stop, lambda msg: None, Mock(), PAPER
             )
             self.assertIn("Next page: 2", result)
             self.assertEqual(send.call_count, 1)
+
+    def test_no_replay(self):
+        conn = Mock()
+        with patch.object(app, "send_label", side_effect=BrokenPipeError()) as send:
+            result = app.send_job(
+                PDF, [1, 2], {}, Event(), lambda msg: None, conn, PAPER
+            )
+            self.assertIn("Interrupted on page 1", result)
+            self.assertEqual(send.call_count, 1)
+            conn.close.assert_called_once()
+            conn.connect.assert_not_called()
+
+    def test_preflight_retry(self):
+        conn = Mock()
+        conn.connect.side_effect = [OSError("offline"), None]
+        with patch.object(app, "scan_for_printer") as scan:
+            app.connect_with_retry(conn, Event(), lambda msg: None)
+        self.assertEqual(conn.connect.call_count, 2)
+        scan.assert_called_once()
+        conn.link.sendall.assert_not_called()
+
+    def test_bluetooth_address(self):
+        import tempfile
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(app.GLib, "get_user_runtime_dir", return_value=tmp),
+            patch.object(app.socket, "socket") as sock,
+        ):
+            conn = app.PrinterLink()
+            with self.assertRaises(app.MissingPrinter):
+                conn.connect()
+            sock.assert_not_called()
+            conn.address = ADDRESS
+            conn.connect()
+            sock.return_value.__enter__.return_value.connect.assert_called_once_with(
+                (ADDRESS, 1)
+            )
+            conn.close()

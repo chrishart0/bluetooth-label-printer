@@ -11,7 +11,9 @@ if ! /usr/bin/python3 -c 'import gi, socket; gi.require_version("Gtk", "3.0"); f
     exit 1
 fi
 previous=$(xdg-mime query default application/pdf 2>/dev/null || true)
-install -d "$app" "$data/applications"
+install -d "$app/assets" "$data/applications"
+install -m 644 wired.py "$app/wired.py"
+install -m 644 assets/*.svg assets/style.css "$app/assets/"
 install -m 755 label_printer.py "$app/label_printer.py"
 install -m 644 LICENSE "$app/LICENSE"
 install -m 755 uninstall.sh "$app/uninstall.sh"
@@ -24,15 +26,19 @@ def field(name, value):
     entry.set_string("Desktop Entry", name, value)
 field("Type", "Application")
 field("Name", "Bluetooth Label Printer")
-field("Comment", "Print PDF shipping labels and packing slips on a Y813BT")
+field("Comment", "Print PDF shipping labels and packing slips on a Y813BT over Bluetooth or USB")
 path = sys.argv[1].replace("%", "%%")
 for char in ('\\', '"', '$', chr(96)):
     path = path.replace(char, '\\' + char)
 field("Exec", f'/usr/bin/python3 "{path}" %f')
-field("Icon", "printer")
+field("Icon", str(Path(sys.argv[1]).parent / "assets" / "y813bt.svg"))
+field("StartupWMClass", "bluetooth-label-printer")
+field("Actions", "Reconnect;")
+entry.set_string("Desktop Action Reconnect","Name","Reconnect printer")
+entry.set_string("Desktop Action Reconnect","Exec",f'/usr/bin/python3 "{path}" --reconnect')
 field("Terminal", "false")
 field("Categories", "Utility;GTK;")
-field("Keywords", "Shipping;Thermal;Bluetooth;Y813BT;TSPL;Labels;PDF;")
+field("Keywords", "Shipping;Thermal;Bluetooth;USB;Y813BT;TSPL;Labels;PDF;")
 field("MimeType", "application/pdf;")
 entry.save_to_file(sys.argv[2])
 PY
